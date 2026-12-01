@@ -146,7 +146,7 @@ add sample_qc_shared_reference "$shared_reference"
 add sample_qc_markers "$sample_qc_markers"
 add sample_qc_note "$sample_qc_note"
 
-# Sex check: plink2's PROBLEM rows, tabled with their header.
+# Sex check: the PROBLEM rows of the sex call, tabled with their header.
 sex_check_problems=$(rows "$sex_mismatch")
 if [ "$apply_sample_removals" = 'true' ]; then gate='applied'; else gate='listed only'; fi
 if [ "$apply_sample_removals" = 'true' ] && [ "$ancestry_remove_mismatched" = 'true' ]; then ancestry_gate='applied'; else ancestry_gate='listed only'; fi
@@ -250,7 +250,7 @@ mqc_header() {
     printf '# id: %s\n# parent_id: %s\n# parent_name: "%s"\n# parent_description: "%s"\n# section_name: "%s"\n# description: "%s"\n# plot_type: table\n' "$1" "$2" "$3" "$4" "$5" "$6"
 }
 variant_qc_description='Per stratum: the input fileset, the variants excluded for a contig outside 1-22, X, Y, XY and MT (none by default), what each filter of the MAF, missingness and Hardy-Weinberg chain removes at its threshold, the call-rate ladder, the LD-pruned set the sample checks run on, and the review histograms.'
-sex_check_description='plink2 --check-sex after the pseudo-autosomal split, over the pruned set in study mode and over every QC-passing variant in shared mode. Its PROBLEM calls are the mismatches, tabled and listed for removal.'
+sex_check_description='plink2 --check-sex after the pseudo-autosomal split, over the pruned set in study mode and over every QC-passing variant in shared mode, computes F and the chromosome Y call count; the sex is called from them with the rule of PLINK 1.9 --check-sex ycount. Its PROBLEM calls are the mismatches, tabled and listed for removal.'
 heterozygosity_description='Report only: the plink2 --het inbreeding coefficient F over the autosomal marker set of each stratum, the pruned set outside the long-range LD regions in study mode and the shared reference-pruned markers against the matched reference frequencies in shared mode. No threshold is applied and no sample is listed.'
 relatedness_description='KING-robust kinship over the same autosomal marker set, pairs at or above the table filter classified on KING boundaries. One member of each duplicate/MZ pair is listed for removal; the mean-kinship outliers are listed and never applied.'
 ancestry_description='Study samples projected onto the reference principal components and assigned by the elastic-net multinomial classifier of the legacy pipeline, trained on the reference. The samples not assigned to the stratum label are its mismatches.'
@@ -295,7 +295,7 @@ EOF
 
 if [ "$sex_check_problems" -gt 0 ]; then
     {
-        mqc_header gwasqc_sex_check_mismatches gwasqc_sex_check 'Sex check' "$sex_check_description" 'Mismatches' 'The PROBLEM rows of the --check-sex report: recorded and imputed sex, the chromosome X inbreeding coefficient F and the chromosome Y call count.'
+        mqc_header gwasqc_sex_check_mismatches gwasqc_sex_check 'Sex check' "$sex_check_description" 'Mismatches' 'The PROBLEM rows of the sex call: recorded and called sex, the chromosome X inbreeding coefficient F and the chromosome Y call count.'
         cat <<'EOF'
 # pconfig:
 #     no_violin: true

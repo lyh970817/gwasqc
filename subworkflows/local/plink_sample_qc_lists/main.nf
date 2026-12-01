@@ -28,6 +28,10 @@ workflow PLINK_SAMPLE_QC_LISTS {
     ld_window_size // value: --indep-pairwise window, in variants
     ld_step_size // value: --indep-pairwise step, in variants
     ld_r2 // value: --indep-pairwise r-squared threshold
+    sex_check_max_female_xf // value: chromosome X F strictly below which a sample can be called female
+    sex_check_min_male_xf // value: chromosome X F strictly above which a sample can be called male
+    sex_check_max_female_ycount // value: chromosome Y call count at or below which a sample can be called female
+    sex_check_min_male_ycount // value: chromosome Y call count at or above which a sample can be called male
     relatedness_indiv_sd // value: standard deviations above the cohort mean kinship that flag an individual
     relatedness_po_ibs0_max // value: IBS0 at or below which a first-degree pair is parent-offspring
 
@@ -144,7 +148,8 @@ workflow PLINK_SAMPLE_QC_LISTS {
     )
 
     //
-    // MODULE: Sex check with chromosome X; the PAR split and thresholds reach plink2 through ext.args
+    // MODULE: Sex check with chromosome X; the PAR split and the modifiers that make plink2 write F and the
+    // chromosome Y call count reach it through ext.args
     //
     PLINK2_CHECKSEX(
         ch_checksex_by_id
@@ -153,9 +158,18 @@ workflow PLINK_SAMPLE_QC_LISTS {
     )
 
     //
-    // MODULE: Sex mismatch table, removal list and F histogram
+    // MODULE: Sex call, mismatch table, removal list and F histogram
     //
-    SEX_CHECK_DECISIONS(PLINK2_CHECKSEX.out.sexcheck)
+    // The call is the legacy PLINK 1.9 `--check-sex ycount` rule applied to plink2's F and chromosome Y call
+    // count, because plink2 cannot make a male call without a chromosome Y call, which PLINK 1.9 made by
+    // default.
+    SEX_CHECK_DECISIONS(
+        PLINK2_CHECKSEX.out.sexcheck,
+        sex_check_max_female_xf,
+        sex_check_min_male_xf,
+        sex_check_max_female_ycount,
+        sex_check_min_male_ycount,
+    )
 
     //
     // MODULE: Heterozygosity report of the study over the autosomal marker set of its mode
@@ -207,7 +221,8 @@ workflow PLINK_SAMPLE_QC_LISTS {
     highld_exclude        = HIGHLD_EXCLUDE.out.variant_exclude // channel: [ val(meta), path(highld_exclude) ], the strata in study mode
     reference_afreq       = PLINK2_FREQ.out.afreq // channel: [ val(meta), path(afreq) ], the strata in shared mode
     reference_het         = PLINK2_HET_REFERENCE.out.het // channel: [ val(meta), path(reference_het) ], the strata in shared mode
-    sexcheck              = PLINK2_CHECKSEX.out.sexcheck // channel: [ val(meta), path(sexcheck) ]
+    sexcheck              = PLINK2_CHECKSEX.out.sexcheck // channel: [ val(meta), path(sexcheck) ], plink2's F and chromosome Y call count, with plink2's own call
+    sex_check             = SEX_CHECK_DECISIONS.out.calls // channel: [ val(meta), path(sex_check) ], the report with the legacy call
     sex_mismatch          = SEX_CHECK_DECISIONS.out.mismatch // channel: [ val(meta), path(sex_mismatch) ]
     sex_remove            = SEX_CHECK_DECISIONS.out.sample_remove // channel: [ val(meta), path(sex_remove) ]
     sex_check_hist_plot   = SEX_CHECK_DECISIONS.out.hist_plot // channel: [ val(meta), path(pdf), path(png) ]

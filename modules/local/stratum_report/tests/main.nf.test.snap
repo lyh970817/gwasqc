@@ -122,8 +122,8 @@
                         "test.heterozygosity_plots_mqc.yaml:md5,3d9594184cf651f4693858355540de68",
                         "test.relatedness_pairs_mqc.tsv:md5,420d124bb83022150a83e4b8d0110c80",
                         "test.relatedness_plots_mqc.yaml:md5,f98785b199fa36c6919ef9152adbecaa",
-                        "test.sex_check_mismatches_mqc.tsv:md5,4dd4f4e99ca62062f90f254a4ef70d7a",
-                        "test.sex_check_plots_mqc.yaml:md5,d946bb897c876dc35cb0829c5a74cbe7",
+                        "test.sex_check_mismatches_mqc.tsv:md5,11e8dd159e87054c1e5ce075bd59371d",
+                        "test.sex_check_plots_mqc.yaml:md5,4eac74a8e199bd099952d3af54da9f45",
                         "test.variant_qc_ladder_mqc.tsv:md5,de1652644949b49f0262a8a571d7ec94",
                         "test.variant_qc_plots_mqc.yaml:md5,0102e6f3a645cfec08ad13ce6419bb19"
                     ]
@@ -144,7 +144,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-13T10:29:38.210552307",
+        "timestamp": "2026-12-01T11:44:29.263698773",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

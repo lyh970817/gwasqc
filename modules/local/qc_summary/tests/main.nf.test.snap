@@ -12,7 +12,7 @@
                     "gwasqc_relatedness_summary_mqc.tsv:md5,1f5478d01eb5e18c129c46127e2abd0b",
                     "gwasqc_sample_qc_markers_mqc.tsv:md5,c1c33fccbbdc7e1ac9267677d2f64f16",
                     "gwasqc_sample_removals_mqc.tsv:md5,ddcee972a0f0e86ec19f148d17a6d3c8",
-                    "gwasqc_sex_check_summary_mqc.tsv:md5,fcbea82a70254b9a4e6102b2253bc791",
+                    "gwasqc_sex_check_summary_mqc.tsv:md5,8ca191043ba6a671a8829101a922e786",
                     "gwasqc_variant_qc_filters_mqc.tsv:md5,e61a64f20eafa579fc6ca0aca1a7c663"
                 ]
             ],
@@ -24,7 +24,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-13T10:28:55.027151651",
+        "timestamp": "2026-12-01T11:43:56.149515986",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

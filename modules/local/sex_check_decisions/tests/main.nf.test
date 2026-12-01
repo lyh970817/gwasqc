@@ -10,7 +10,8 @@ nextflow_process {
     tag "sex_check_decisions"
 
     // The gwasqc fixture stratum plants EUR_S010 (recorded female, male genotypes) and EUR_S011 (recorded male,
-    // female genotypes); the setup runs the plink2 sex check with the PAR split and the pipeline's thresholds.
+    // female genotypes); the setup runs the plink2 sex check with the PAR split and the modifiers the pipeline
+    // gives it, and the call is made here with the PLINK 1.9 defaults the pipeline defaults to.
     test("study_eur - two mismatches") {
 
         setup {
@@ -38,6 +39,10 @@ nextflow_process {
             process {
                 """
                 input[0] = PLINK2_CHECKSEX.out.sexcheck
+                input[1] = 0.2
+                input[2] = 0.8
+                input[3] = 0
+                input[4] = 0
                 """
             }
         }
@@ -47,6 +52,8 @@ nextflow_process {
             def hist = path(process.out.hist_data.get(0).get(1)).readLines().collect { line -> line.split('\t').toList() }
             assertAll(
                 { assert process.success },
+                // Every sample of the fixture is called, and only the two planted samples disagree.
+                { assert path(process.out.calls.get(0).get(1)).readLines().size() == 126 },
                 { assert mismatch[0] == ['FID', 'IID', 'PEDSEX', 'SNPSEX', 'STATUS', 'F', 'YCOUNT', 'YRATE'] },
                 { assert mismatch.drop(1).collect { fields -> fields[1] } == ['EUR_S010', 'EUR_S011'] },
                 { assert path(process.out.sample_remove.get(0).get(1)).readLines() == ['EUR_S010 EUR_S010', 'EUR_S011 EUR_S011'] },
@@ -56,7 +63,7 @@ nextflow_process {
                 { assert hist.drop(1).collect { fields -> fields[3] as Integer }.sum() == 125 },
                 { assert path(process.out.hist_plot.get(0).get(1)).size() > 0 },
                 { assert path(process.out.hist_plot.get(0).get(2)).size() > 0 },
-                { assert snapshot(process.out.mismatch, process.out.sample_remove, process.out.hist_data, process.out.versions).match() },
+                { assert snapshot(process.out.calls, process.out.mismatch, process.out.sample_remove, process.out.hist_data, process.out.versions).match() },
             )
         }
     }
@@ -90,6 +97,10 @@ nextflow_process {
             process {
                 """
                 input[0] = PLINK2_CHECKSEX.out.sexcheck
+                input[1] = 0.2
+                input[2] = 0.8
+                input[3] = 0
+                input[4] = 0
                 """
             }
         }
@@ -120,6 +131,10 @@ nextflow_process {
                     ['0100', '0009', '1', '2', 'PROBLEM', '0.02', '0', '0'].join('\\t'),
                 ].join('\\n') + '\\n'
                 input[0] = [ [ id:'numeric' ], report ]
+                input[1] = 0.2
+                input[2] = 0.8
+                input[3] = 0
+                input[4] = 0
                 """
             }
         }
@@ -150,6 +165,10 @@ nextflow_process {
                     ['S4', 'S4', '1', '1', 'OK', '0.99', '20', '1'].join('\\t'),
                 ].join('\\n') + '\\n'
                 input[0] = [ [ id:'unknown' ], report ]
+                input[1] = 0.2
+                input[2] = 0.8
+                input[3] = 0
+                input[4] = 0
                 """
             }
         }
@@ -163,6 +182,132 @@ nextflow_process {
                 { assert process.success },
                 { assert counts == ['female (2)': 1, 'male (1)': 1, 'unknown (0)': 2] },
                 { assert path(process.out.sample_remove.get(0).get(1)).readLines() == ['S1 S1', 'S2 S2'] },
+            )
+        }
+    }
+
+    // The call is PLINK 1.9's `--check-sex ycount` rule on plink2's F and YCOUNT; plink2's own SNPSEX and STATUS
+    // are planted wrong in every row, so each expected value comes from the rule alone.
+    def legacy_call_report = [
+        ['#FID', 'IID', 'PEDSEX', 'SNPSEX', 'STATUS', 'F', 'YCOUNT', 'YRATE'],
+        // recorded male, male F, no chromosome Y call: male under PLINK 1.9's default minimum of 0
+        ['M0', 'M0', '1', 'NA', 'PROBLEM', '0.91', '0', '0'],
+        // recorded male, male F, chromosome Y calls
+        ['M1', 'M1', '1', 'NA', 'PROBLEM', '0.99', '30', '1'],
+        // recorded female, female F, but chromosome Y calls: uncalled
+        ['FY', 'FY', '2', '2', 'OK', '0.05', '3', '0.1'],
+        // recorded female, female F, no chromosome Y call
+        ['F0', 'F0', '2', 'NA', 'PROBLEM', '-0.03', '0', '0'],
+        // ambiguous F between the bounds
+        ['AM', 'AM', '1', '1', 'OK', '0.5', '30', '1'],
+        // F exactly at either bound: both comparisons are strict
+        ['BM', 'BM', '1', '1', 'OK', '0.8', '30', '1'],
+        ['BF', 'BF', '2', '2', 'OK', '0.2', '0', '0'],
+        // no chromosome X call, so no F
+        ['NX', 'NX', '2', '2', 'OK', 'NA', '0', 'NA'],
+        // unknown recorded sex: a PROBLEM whatever the call
+        ['UM', 'UM', 'NA', '1', 'OK', '0.95', '30', '1'],
+        ['UF', 'UF', 'NA', '2', 'OK', '0.01', '0', '0'],
+    ]
+
+    test("synthetic - the legacy call") {
+
+        when {
+            process {
+                """
+                def report = file("${workDir}/legacy.sexcheck")
+                report.text = ${groovy.json.JsonOutput.toJson(legacy_call_report)}.collect { row -> row.join('\\t') }.join('\\n') + '\\n'
+                input[0] = [ [ id:'legacy' ], report ]
+                input[1] = 0.2
+                input[2] = 0.8
+                input[3] = 0
+                input[4] = 0
+                """
+            }
+        }
+
+        then {
+            def calls = path(process.out.calls.get(0).get(1)).readLines().collect { line -> line.split('\t').toList() }
+            def call_of = calls.drop(1).collectEntries { fields -> [fields[1], fields[3..4]] }
+            assertAll(
+                { assert process.success },
+                // The report's columns in the report's order, with plink2's leading # dropped.
+                { assert calls[0] == ['FID', 'IID', 'PEDSEX', 'SNPSEX', 'STATUS', 'F', 'YCOUNT', 'YRATE'] },
+                { assert call_of == [
+                    M0: ['1', 'OK'],
+                    M1: ['1', 'OK'],
+                    FY: ['NA', 'PROBLEM'],
+                    F0: ['2', 'OK'],
+                    AM: ['NA', 'PROBLEM'],
+                    BM: ['NA', 'PROBLEM'],
+                    BF: ['NA', 'PROBLEM'],
+                    NX: ['NA', 'PROBLEM'],
+                    UM: ['1', 'PROBLEM'],
+                    UF: ['2', 'PROBLEM'],
+                ] },
+                // Every other column passes through unchanged, NA included.
+                { assert calls.drop(1).collect { fields -> [fields[0], fields[1], fields[2], fields[5], fields[6], fields[7]] } == legacy_call_report.drop(1).collect { row -> [row[0], row[1], row[2], row[5], row[6], row[7]] } },
+                { assert path(process.out.mismatch.get(0).get(1)).readLines().drop(1).collect { line -> line.split('\t')[1] } == ['FY', 'AM', 'BM', 'BF', 'NX', 'UM', 'UF'] },
+                { assert path(process.out.sample_remove.get(0).get(1)).readLines() == ['FY FY', 'AM AM', 'BM BM', 'BF BF', 'NX NX', 'UM UM', 'UF UF'] },
+            )
+        }
+    }
+
+    test("synthetic - the thresholds are the inputs") {
+
+        when {
+            process {
+                """
+                // A male minimum of one chromosome Y call, plink2's smallest, leaves the male without one
+                // uncalled; a female maximum of three admits the female with three.
+                def report = file("${workDir}/thresholds.sexcheck")
+                report.text = ${groovy.json.JsonOutput.toJson(legacy_call_report)}.collect { row -> row.join('\\t') }.join('\\n') + '\\n'
+                input[0] = [ [ id:'thresholds' ], report ]
+                input[1] = 0.2
+                input[2] = 0.8
+                input[3] = 3
+                input[4] = 1
+                """
+            }
+        }
+
+        then {
+            def call_of = path(process.out.calls.get(0).get(1)).readLines().drop(1)
+                .collect { line -> line.split('\t').toList() }
+                .collectEntries { fields -> [fields[1], fields[3..4]] }
+            assertAll(
+                { assert process.success },
+                { assert call_of.M0 == ['NA', 'PROBLEM'] },
+                { assert call_of.M1 == ['1', 'OK'] },
+                { assert call_of.FY == ['2', 'OK'] },
+                { assert call_of.F0 == ['2', 'OK'] },
+            )
+        }
+    }
+
+    test("synthetic - a report without the chromosome Y call count fails") {
+
+        when {
+            process {
+                """
+                def report = file("${workDir}/no_ycount.sexcheck")
+                report.text = [
+                    ['#FID', 'IID', 'PEDSEX', 'SNPSEX', 'STATUS', 'F'].join('\\t'),
+                    ['S1', 'S1', '1', '1', 'OK', '0.99'].join('\\t'),
+                ].join('\\n') + '\\n'
+                input[0] = [ [ id:'no_ycount' ], report ]
+                input[1] = 0.2
+                input[2] = 0.8
+                input[3] = 0
+                input[4] = 0
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('the sex check report must carry PEDSEX, SNPSEX, STATUS, F, YCOUNT columns; found FID, IID, PEDSEX, SNPSEX, STATUS, F') },
             )
         }
     }
@@ -196,6 +341,10 @@ nextflow_process {
             process {
                 """
                 input[0] = PLINK2_CHECKSEX.out.sexcheck
+                input[1] = 0.2
+                input[2] = 0.8
+                input[3] = 0
+                input[4] = 0
                 """
             }
         }
