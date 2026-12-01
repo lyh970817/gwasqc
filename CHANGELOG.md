@@ -204,9 +204,21 @@ The VCZ format route is deferred to its own issue, and pre-QC batch merging is o
   identical to PLINK 1.9's.
 - The sex-check histogram counts a sample of unknown recorded sex as unknown. plink2 writes that sex as `NA`
   where PLINK 1.9 wrote `0`, so `sex_check_decisions` dropped such samples from the histogram and its table.
-- The usage documentation states the one sex call that still differs from PLINK 1.9: a recorded male with a
-  male chromosome X `F` and no valid chromosome Y call is a `PROBLEM`, because plink2 rejects the zero male
-  chromosome Y minimum that PLINK 1.9's `--check-sex ycount` defaulted to.
+- The sex call is the legacy one. plink2 rejects the zero male chromosome Y minimum that PLINK 1.9's
+  `--check-sex ycount` defaulted to, and treats a count at or below the female maximum as evidence against a
+  male call, so a recorded male with a male chromosome X `F` and no valid chromosome Y call was a `PROBLEM`
+  where PLINK 1.9 called him male; on a real 36,746-sample stratum that made 27 mismatches where the legacy
+  run had 13. plink2 now computes `F` and `YCOUNT` only, and `sex_check_decisions` calls the sex from them
+  with PLINK 1.9's rule (`1.9/plink_misc.c`, `sexcheck()`): male when `F` is above `sex_check_min_male_xf` and
+  `YCOUNT` at least `sex_check_min_male_ycount`, female when `F` is below `sex_check_max_female_xf` and
+  `YCOUNT` at most `sex_check_max_female_ycount`, uncalled otherwise or without `F`, and `OK` only when a
+  recorded sex of 1 or 2 equals the call. `sex_check_min_male_ycount` defaults to 0, PLINK 1.9's value, and
+  now accepts it; the four thresholds are inputs of `sex_check_decisions` and of `PLINK_SAMPLE_QC_LISTS`, and
+  plink2 is given the three it can represent, which it needs to write `F` and `YCOUNT`. The module writes the
+  whole report with the call as `<id>.sex_check.tsv`, which replaces the published plink2 `<id>.sexcheck`, and
+  its tables keep plink2's `NA` instead of writing an empty field. Verified against PLINK 1.90b6.21 running the
+  legacy invocation (`--split-x b38 no-fail`, then `--check-sex ycount --set-hh-missing`) on the fixture with
+  planted cases: the call and status agree for all 125 samples, applied to either program's `F` and `YCOUNT`.
 - The sex chromosomes are handled as the legacy pipeline's PLINK 1.9 handled them. PLINK 1.9 treats a
   heterozygous haploid call (a male's on chromosome X, the pseudo-autosomal regions included unless coded `XY`,
   and anyone's on Y) and a nonmale's chromosome Y call as missing in its frequency-based commands and keeps

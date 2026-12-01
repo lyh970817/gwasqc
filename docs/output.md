@@ -15,7 +15,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [QC summary](#qc-summary) - One table across strata, the same shape as the MultiQC report's first section
 - [Variant and sample QC lists](#variant-and-sample-qc-lists) - Per-stratum exclusion list of the variants on non-standard contigs (only under `--exclude_nonstandard_contigs`), MAF keep-list, missingness and Hardy-Weinberg statistics, the decision lists derived from them, and their histograms
 - [LD pruning and long-range LD exclusion](#ld-pruning-and-long-range-ld-exclusion) - The pruned variant set of the sample checks of a stratum in the `study` marker-set mode and the variants excluded from its autosomal reports
-- [Sex check](#sex-check) - The plink2 sex check, the mismatch table and removal list, and the F histogram
+- [Sex check](#sex-check) - The sex call on plink2's sex-check statistics, the mismatch table and removal list, and the F histogram
 - [Heterozygosity](#heterozygosity) - The heterozygosity report and its plots, report-only
 - [Relatedness](#relatedness) - The classified kinship pairs, the duplicate removal list, the mean-kinship outliers and the kinship histogram
 - [Ancestry](#ancestry) - The harmonisation of the reference panel, the assignment of every study sample to a super-population, the keep-lists, the mismatch removal list and the projection plots
@@ -111,15 +111,15 @@ Pruning runs over every chromosome so that the sex check sees the pruned chromos
 <summary>Output files</summary>
 
 - `qc/<id>/sex_check/`
-  - `<id>.sexcheck`: [plink2 `--check-sex`](https://www.cog-genomics.org/plink/2.0/basic_stats#check_sex) report after `--split-par`, over the pruned set in the `study` marker-set mode and over every QC-passing variant in the `shared` mode, with the recorded and imputed sex, the `OK`/`PROBLEM` status, the chromosome X inbreeding coefficient `F`, and the chromosome Y call count and rate.
-  - `<id>.sex_mismatch.tsv`: The `PROBLEM` rows of the report with its header; header only when there is no mismatch.
+  - `<id>.sex_check.tsv`: Every sample of the [plink2 `--check-sex`](https://www.cog-genomics.org/plink/2.0/basic_stats#check_sex) report after `--split-par`, over the pruned set in the `study` marker-set mode and over every QC-passing variant in the `shared` mode, with the report's columns: the recorded sex `PEDSEX`, the called sex `SNPSEX` and the `OK`/`PROBLEM` `STATUS`, both the pipeline's call (see below), the chromosome X inbreeding coefficient `F`, and the chromosome Y call count `YCOUNT` and rate `YRATE`. An uncalled or unknown sex, and a missing `F`, are written `NA`.
+  - `<id>.sex_mismatch.tsv`: The `PROBLEM` rows of `<id>.sex_check.tsv` with its header; header only when there is no mismatch.
   - `<id>.sex_mismatch_remove.txt`: The mismatches as `FID IID` pairs, applied to the QC'd fileset only under `--apply_sample_removals`.
   - `<id>.sex_check_hist.tsv`: Counts of samples per `recorded_sex` in 100 bins of `F` (`bin_start`, `bin_end`, `count`), the data behind the histogram.
   - `<id>.sex_check_hist.pdf`, `<id>.sex_check_hist.png`: Histogram of `F` by recorded sex; the PDF adds a page zoomed to a count of 20.
 
 </details>
 
-The thresholds are the `--sex_check_*` parameters, passed to `--check-sex` as its modifiers; plink2 makes the call and nothing is re-decided in R.
+plink2 computes `F` and `YCOUNT`; the call is made from them with the rule of PLINK 1.9's `--check-sex ycount`, which the legacy pipeline ran, under the four `--sex_check_*` thresholds (see [Sample checks](usage.md#sample-checks)). plink2's own call is not used, because plink2 cannot call a male without a chromosome Y call as PLINK 1.9 did by default, and its report is therefore not published.
 
 ### Heterozygosity
 
