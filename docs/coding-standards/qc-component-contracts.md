@@ -150,7 +150,8 @@ path(update_alleles)` (`modules/local/plink2/pmergelist/main.nf:13`), in the ord
   the module's policy rather than a tool option. It is tuple-local when one stratum must be listed at several
   thresholds, as the call-rate ladder requires (`modules/local/geno_decisions/main.nf:11-13`), and process-global
   when the run has one value (`modules/local/hwe_decisions/main.nf:12`,
-  `modules/local/relatedness_decisions/main.nf:12-13`, `modules/local/ancestry_assign/main.nf:13-14`).
+  `modules/local/relatedness_decisions/main.nf:12-13`, `modules/local/ancestry_assign/main.nf:13-14`,
+  `modules/local/sex_check_decisions/main.nf:12-15`).
 - **[MUST]** Script locals are ordered by dependency: `args`, a genuine `args2`, the staged input mode and prefix,
   the output `prefix`, the four list fragments in slot order, then any role fragment near its consumption. A local
   is defined only when the command or an output declaration consumes it.
@@ -244,9 +245,11 @@ header. Never merge the two roles into one file.
   assignment, summary, and model tables beside the per-group keep lists and the mismatch removal list
   (`modules/local/ancestry_assign/main.nf:17-21`).
 - **[MUST]** A table that classifies a native report's rows passes the report's own columns through unchanged and
-  appends its own, so a reviewer can align the two: the mismatch table is the report's columns for the `PROBLEM`
-  rows (`modules/local/sex_check_decisions/templates/sex_check_decisions.R:33-34`) and the relatedness pair table
-  is the whole kinship table plus `DEGREE` and `RELATIONSHIP`. Consequently such a table's column set is not
+  appends its own, so a reviewer can align the two: the relatedness pair table is the whole kinship table plus
+  `DEGREE` and `RELATIONSHIP`. The one exception is the sex call table, which replaces plink2's `SNPSEX` and
+  `STATUS` in place with the pipeline's call, because plink2 always writes its own call and the two would
+  otherwise disagree in one table; every other column passes through, and the mismatch table is its `PROBLEM`
+  rows (`modules/local/sex_check_decisions/templates/sex_check_decisions.R`). Consequently such a table's column set is not
   fixed by the pipeline, and its stub derives the header from the report it is given rather than hardcoding
   one (`modules/local/sex_check_decisions/main.nf` and `modules/local/relatedness_decisions/main.nf`, stub
   blocks).
@@ -277,7 +280,10 @@ header. Never merge the two roles into one file.
   (`modules/local/relatedness_decisions/templates/relatedness_decisions.R`); inclusive `<=` for the
   parent-offspring IBS0 bound; inclusive `>=` for the ancestry class-probability threshold
   (`modules/local/ancestry_assign/templates/ancestry_assign.R`, where the legacy script compared three-decimal
-  probabilities with a strict `>`); and strict `>` for the centroid rule (same file).
+  probabilities with a strict `>`); strict `>` for the centroid rule (same file); and, for the sex call, strict
+  `>` and `<` for the male and female chromosome X `F` bounds and inclusive `>=` and `<=` for the male and
+  female chromosome Y call counts, PLINK 1.9's comparisons
+  (`modules/local/sex_check_decisions/templates/sex_check_decisions.R`).
 - **[MUST]** Where a pipeline-owned boundary sits at the same value as a plink2 flag's boundary, the two must
   agree or the disagreement must be recorded, because a row plink2 reports at exactly its own boundary then falls
   outside the module's class. The live instance is `--king-table-filter`, which plink2 applies inclusively at
@@ -351,9 +357,12 @@ header. Never merge the two roles into one file.
     runs: `.hardy` from `PLINK2_HARDY` on the stratum with `--not-chr X`, `.hardy.x` from `PLINK2_HARDY_NONMALE`
     on the haploid view with `--remove-males`, which is PLINK 1.9's chromosome X test, and absent for a stratum
     without a nonmale sample.
-  - `.sexcheck` from `--check-sex` — `PEDSEX`, `STATUS`, `F`, plus the ID columns; every other column passes
-    through into the mismatch table. The pipeline lists plink2's own `PROBLEM` verdict rather than recomputing it
-    (`modules/local/sex_check_decisions/templates/sex_check_decisions.R:27-34`).
+  - `.sexcheck` from `--check-sex` — `PEDSEX`, `SNPSEX`, `STATUS`, `F`, `YCOUNT`, plus the ID columns; every
+    other column passes through into the call and mismatch tables. The pipeline calls the sex from `F` and
+    `YCOUNT` with PLINK 1.9's rule and replaces plink2's `SNPSEX` and `STATUS` with it
+    (`modules/local/sex_check_decisions/templates/sex_check_decisions.R`). plink2 writes `F` only under a
+    chromosome X threshold and `YCOUNT` only under a chromosome Y threshold with `cols=+ycount` (verified on
+    2.0.0a.6.9), which is why `conf/modules/plink2.config` still gives it thresholds whose call is discarded.
   - `.het` from `--het` — `F`, joined to the sex-check report on the ID columns and renamed at the module boundary
     so the two `F` columns cannot be confused
     (`modules/local/heterozygosity_plots/templates/heterozygosity_plots.R:34-42`); the optional reference

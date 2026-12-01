@@ -90,8 +90,8 @@ arm64, emulate_amd64, singularity, podman, shifter, charliecloud, apptainer, wav
   `--maf`, `--geno`, `--mind` and `--hwe`, so a user who knows plink2 needs no mapping table. Do not do this
   for a value the pipeline computes with itself rather than passing through.
 - **[SHOULD]** Otherwise prefix by the stage that consumes the parameter, and keep the prefix exact: `ld_*`
-  for the main pruning, `ancestry_ld_*` for the reference pruning, `sex_check_*` for the four `--check-sex`
-  modifiers, `relatedness_*` for the KING classification. A stage that reuses a setting at a second scale
+  for the main pruning, `ancestry_ld_*` for the reference pruning, `sex_check_*` for the four sex-call
+  thresholds, `relatedness_*` for the KING classification. A stage that reuses a setting at a second scale
   gets its own prefixed copy, because the two values are independent.
 - **[SHOULD]** Name file/path params by role rather than by format: `reference_panel` for the panel
   samplesheet, `reference_pop_data` for its label table, `high_ld_regions` for the region asset. None of the
@@ -162,7 +162,6 @@ arm64, emulate_amd64, singularity, podman, shifter, charliecloud, apptainer, wav
           "max-female-xf=${params.sex_check_max_female_xf}",
           "min-male-xf=${params.sex_check_min_male_xf}",
           "max-female-ycount=${params.sex_check_max_female_ycount}",
-          "min-male-ycount=${params.sex_check_min_male_ycount}",
           'cols=+ycount',
       ].join(' ').trim()
   }

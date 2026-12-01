@@ -115,8 +115,12 @@ nextflow_workflow {
                 input[4] = 1500
                 input[5] = 150
                 input[6] = 0.2
-                input[7] = 3
-                input[8] = 0.005
+                input[7] = 0.2
+                input[8] = 0.8
+                input[9] = 0
+                input[10] = 0
+                input[11] = 3
+                input[12] = 0.005
                 """
             }
         }
@@ -146,6 +150,7 @@ nextflow_workflow {
                 // stratum gets a reference frequency table and report.
                 { assert ids_of(workflow.out.relatedness_remove) == ['study_afr', 'study_csa', 'study_eur'] },
                 { assert ids_of(workflow.out.sex_remove) == ['study_afr', 'study_csa', 'study_eur'] },
+                { assert ids_of(workflow.out.sex_check) == ['study_afr', 'study_csa', 'study_eur'] },
                 { assert ids_of(workflow.out.het) == ['study_afr', 'study_csa', 'study_eur'] },
                 { assert ids_of(workflow.out.prune_in) == study.sort() },
                 { assert ids_of(workflow.out.highld_exclude) == study.sort() },
@@ -235,8 +240,12 @@ nextflow_workflow {
                 input[4] = 1500
                 input[5] = 150
                 input[6] = 0.2
-                input[7] = 3
-                input[8] = 0.005
+                input[7] = 0.2
+                input[8] = 0.8
+                input[9] = 0
+                input[10] = 0
+                input[11] = 3
+                input[12] = 0.005
                 """
             }
         }

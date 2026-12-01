@@ -2,6 +2,15 @@
     "study_eur - stub": {
         "content": [
             {
+                "calls": [
+                    [
+                        {
+                            "ancestry": "EUR",
+                            "id": "study_eur"
+                        },
+                        "study_eur.sex_check.tsv:md5,29b1911eee36b4bc4173efc6d444765b"
+                    ]
+                ],
                 "hist_data": [
                     [
                         {
@@ -44,7 +53,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-09-21T11:13:48.573744294",
+        "timestamp": "2026-12-01T11:31:58.521938816",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -52,6 +61,15 @@
     },
     "study_eur - two mismatches": {
         "content": [
+            [
+                [
+                    {
+                        "id": "study_eur",
+                        "ancestry": "EUR"
+                    },
+                    "study_eur.sex_check.tsv:md5,b26deebf9e6b6caa761d6a6e6626aa95"
+                ]
+            ],
             [
                 [
                     {
@@ -83,10 +101,10 @@
                 "versions.yml:md5,322d380c9850a4a6b9ef939f88c3606e"
             ]
         ],
-        "timestamp": "2026-09-20T15:12:15.41822018",
+        "timestamp": "2026-12-01T11:33:20.325840782",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.4"
+            "nextflow": "26.04.6"
         }
     },
     "study_eur - no mismatch": {

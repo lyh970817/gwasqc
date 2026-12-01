@@ -284,6 +284,32 @@
                         "study_eur.relatedness_remove.txt:md5,cc15f0acd2b312b8fe93ff9476ba3605"
                     ]
                 ],
+                "sex_check": [
+                    [
+                        {
+                            "ancestry": "AFR",
+                            "id": "study_afr",
+                            "sample_qc_marker_set": "study"
+                        },
+                        "study_afr.sex_check.tsv:md5,b1d8ba2da868ed0334b887303fc6996e"
+                    ],
+                    [
+                        {
+                            "ancestry": "CSA",
+                            "id": "study_csa",
+                            "sample_qc_marker_set": "shared"
+                        },
+                        "study_csa.sex_check.tsv:md5,9d112d6ae8393bc4809046ecf8f63317"
+                    ],
+                    [
+                        {
+                            "ancestry": "EUR",
+                            "id": "study_eur",
+                            "sample_qc_marker_set": "study"
+                        },
+                        "study_eur.sex_check.tsv:md5,32aea1ac166c5df0e2d49e7c789db4e3"
+                    ]
+                ],
                 "sex_mismatch": [
                     [
                         {
@@ -364,7 +390,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-26T17:24:27.755246836",
+        "timestamp": "2026-12-01T11:53:37.942328349",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -771,6 +797,32 @@
                         "study_eur.relatedness_remove.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
+                "sex_check": [
+                    [
+                        {
+                            "ancestry": "AFR",
+                            "id": "study_afr",
+                            "sample_qc_marker_set": "study"
+                        },
+                        "study_afr.sex_check.tsv:md5,29b1911eee36b4bc4173efc6d444765b"
+                    ],
+                    [
+                        {
+                            "ancestry": "CSA",
+                            "id": "study_csa",
+                            "sample_qc_marker_set": "shared"
+                        },
+                        "study_csa.sex_check.tsv:md5,29b1911eee36b4bc4173efc6d444765b"
+                    ],
+                    [
+                        {
+                            "ancestry": "EUR",
+                            "id": "study_eur",
+                            "sample_qc_marker_set": "study"
+                        },
+                        "study_eur.sex_check.tsv:md5,29b1911eee36b4bc4173efc6d444765b"
+                    ]
+                ],
                 "sex_check_hist_plot": [
                     [
                         {
@@ -880,7 +932,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-12T07:12:49.114638008",
+        "timestamp": "2026-12-01T11:58:59.54559825",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

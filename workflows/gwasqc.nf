@@ -47,6 +47,10 @@ workflow GWASQC {
     ld_window_size // value: --indep-pairwise window, in variants
     ld_step_size // value: --indep-pairwise step, in variants
     ld_r2 // value: --indep-pairwise r-squared threshold
+    sex_check_max_female_xf // value: chromosome X F strictly below which a sample can be called female
+    sex_check_min_male_xf // value: chromosome X F strictly above which a sample can be called male
+    sex_check_max_female_ycount // value: chromosome Y call count at or below which a sample can be called female
+    sex_check_min_male_ycount // value: chromosome Y call count at or above which a sample can be called male
     relatedness_indiv_sd // value: standard deviations above the cohort mean kinship that flag an individual
     relatedness_po_ibs0_max // value: IBS0 at or below which a first-degree pair is parent-offspring
     skip_ancestry // boolean: skip the ancestry inference against the reference panel
@@ -180,6 +184,10 @@ workflow GWASQC {
         ld_window_size,
         ld_step_size,
         ld_r2,
+        sex_check_max_female_xf,
+        sex_check_min_male_xf,
+        sex_check_max_female_ycount,
+        sex_check_min_male_ycount,
         relatedness_indiv_sd,
         relatedness_po_ibs0_max,
     )

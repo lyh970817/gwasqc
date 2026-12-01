@@ -1,5 +1,5 @@
 name: sex_check_decisions
-description: Table the sex mismatches of one stratum from a plink2 --check-sex report, list them for removal and draw the chromosome X F histogram by recorded sex
+description: Call the sex of every sample of one stratum from the F and YCOUNT of a plink2 --check-sex report with the rule of PLINK 1.9 --check-sex ycount, table the mismatches, list them for removal and draw the chromosome X F histogram by recorded sex
 keywords:
   - sex check
   - genotype
@@ -27,18 +27,40 @@ input:
             - id (string): Stratum identifier, used as the output prefix.
     - sexcheck:
         type: file
-        description: plink2 --check-sex report with PEDSEX, STATUS and F columns, optionally FID, YCOUNT and YRATE
+        description: plink2 --check-sex report with PEDSEX, SNPSEX, STATUS, F and YCOUNT columns, optionally FID and YRATE; plink2 writes F only under a chromosome X threshold and YCOUNT only under a chromosome Y threshold with cols=+ycount
         pattern: "*.sexcheck"
         ontologies:
           - edam: "http://edamontology.org/format_3475" # TSV
+  - max_female_xf:
+      type: float
+      description: A sample is called female only when its F is strictly below this value (PLINK 1.9 default 0.2)
+  - min_male_xf:
+      type: float
+      description: A sample is called male only when its F is strictly above this value (PLINK 1.9 default 0.8)
+  - max_female_ycount:
+      type: integer
+      description: A sample is called female only when its YCOUNT is at or below this value (PLINK 1.9 ycount default 0)
+  - min_male_ycount:
+      type: integer
+      description: A sample is called male only when its YCOUNT is at or above this value (PLINK 1.9 ycount default 0, so a male call needs no chromosome Y call)
 output:
+  calls:
+    - - meta:
+          type: map
+          description: Metadata map propagated from input
+      - "${prefix}.sex_check.tsv":
+          type: file
+          description: Every row of the report with the report's columns, SNPSEX and STATUS replaced by the PLINK 1.9 rule; SNPSEX is 1 when F > min_male_xf and YCOUNT >= min_male_ycount, else 2 when F < max_female_xf and YCOUNT <= max_female_ycount, else NA, and NA whenever F is NA; STATUS is OK when PEDSEX is 1 or 2 and equals SNPSEX and PROBLEM otherwise, an unknown PEDSEX included
+          pattern: "*.sex_check.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
   mismatch:
     - - meta:
           type: map
           description: Metadata map propagated from input
       - "${prefix}.sex_mismatch.tsv":
           type: file
-          description: The PROBLEM rows of the report with the report's columns; header only when there is none
+          description: The PROBLEM rows of the call table, with its columns; header only when there is none
           pattern: "*.sex_mismatch.tsv"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV

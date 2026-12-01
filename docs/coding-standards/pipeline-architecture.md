@@ -126,9 +126,9 @@ Decided 2026-09-20 with the foundation milestone of the legacy port; the tuple c
   PLINK 1.9's default `--ld-xchr 1` codes males 0/1 beside the females' 0/1/2, plink2 implements only the
   `--ld-xchr 3` model (males 0/2, nonmales counted twice) and offers no option for another. The long-range LD
   regions (the tracked GRCh38 asset, derived from the legacy awk rules) and every non-autosomal variant are then
-  listed for exclusion among the pruned variants. The sex check runs on the pruned set with chromosome X, splitting the pseudo-autosomal regions and applying its thresholds in the
-  one `--check-sex` run (verified: `--split-par b38`, `--extract` and `--check-sex` combine on a `--bfile`
-  input, so nothing is materialised); heterozygosity and KING relatedness run on the pruned autosomal set
+  listed for exclusion among the pruned variants. The sex check runs on the pruned set with chromosome X, splitting the pseudo-autosomal regions and computing `F` and the
+  chromosome Y call count in the one `--check-sex` run (verified: `--split-par b38`, `--extract` and
+  `--check-sex` combine on a `--bfile` input, so nothing is materialised); heterozygosity and KING relatedness run on the pruned autosomal set
   outside the regions. A stratum whose pruning kept fewer than `ld_min_retained_fraction` of its QC'd variants
   is noted in its summary row, because pairwise r-squared over a few dozen samples collapses the set (the
   11-sample legacy stratum kept 0.5 %); nothing is re-decided.
@@ -151,8 +151,12 @@ Decided 2026-09-20 with the foundation milestone of the legacy port; the tuple c
   the sex check's `--read-freq` table lifts it there, never on a reference-side run, because there the stratum's own estimates are the
   user's explicit choice and the collapse note is the safety net (verified on 2.0.0a.6.9 with the 12-sample
   fixture stratum, which prunes to 4.8 % under `--bad-ld`).
-- **[MUST]** Sex mismatches are plink2's own `PROBLEM` calls, tabled with the report's header and listed for
-  removal. Heterozygosity is report-only. Relatedness pairs are classified on KING's inference boundaries; the
+- **[MUST]** Sex mismatches are the `PROBLEM` calls of PLINK 1.9's `--check-sex ycount` rule, which the legacy
+  chain ran, applied by `sex_check_decisions` to plink2's `F` and `YCOUNT` under the four `sex_check_*`
+  thresholds, tabled with the report's header and listed for removal. plink2's own call is replaced, by the
+  owner's decision of 2026-12-01, because plink2 cannot call a male without a chromosome Y call, which PLINK
+  1.9 did at its default male minimum of 0 (`1.9/plink_misc.c`, `sexcheck()`; verified against 1.90b6.21 on
+  2.0.0a.6.9). Heterozygosity is report-only. Relatedness pairs are classified on KING's inference boundaries; the
   removal list holds one member of each duplicate/MZ pair, the one with the higher missing-call rate over the
   MAF-passing variants before the geno filter (the legacy `_check.imiss`), and the mean-kinship outlier list,
   taken over every other sample from the KING matrix written in the table's pass, is published without ever

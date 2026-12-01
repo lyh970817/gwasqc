@@ -46,6 +46,18 @@ input:
   - ld_r2:
       description: r-squared threshold of --indep-pairwise
       structure: number ld_r2
+  - sex_check_max_female_xf:
+      description: Chromosome X F strictly below which a sample can be called female
+      structure: number sex_check_max_female_xf
+  - sex_check_min_male_xf:
+      description: Chromosome X F strictly above which a sample can be called male
+      structure: number sex_check_min_male_xf
+  - sex_check_max_female_ycount:
+      description: Chromosome Y call count at or below which a sample can be called female
+      structure: integer sex_check_max_female_ycount
+  - sex_check_min_male_ycount:
+      description: Chromosome Y call count at or above which a sample can be called male; 0, PLINK 1.9's --check-sex ycount default, calls a male without any chromosome Y call
+      structure: integer sex_check_min_male_ycount
   - relatedness_indiv_sd:
       description: Standard deviations above the cohort mean kinship at which an individual is an outlier
       structure: number relatedness_indiv_sd
@@ -85,13 +97,19 @@ output:
       ontologies: []
   - sexcheck:
       type: file
-      description: plink2 --check-sex report after the PAR split, over the pruned set in study mode and over every QC-passing variant in shared mode
+      description: plink2 --check-sex report after the PAR split, over the pruned set in study mode and over every QC-passing variant in shared mode; its F and YCOUNT are the inputs of the sex call, its own SNPSEX and STATUS are not used
       structure: [map meta, path sexcheck]
       pattern: "*.sexcheck"
       ontologies: []
+  - sex_check:
+      type: file
+      description: The plink2 report with SNPSEX and STATUS replaced by the PLINK 1.9 --check-sex ycount rule on its F and YCOUNT under the four sex_check thresholds
+      structure: [map meta, path sex_check]
+      pattern: "*.sex_check.tsv"
+      ontologies: []
   - sex_mismatch:
       type: file
-      description: The PROBLEM rows of the sex check, header only when there is none
+      description: The PROBLEM rows of the sex call table, header only when there is none
       structure: [map meta, path sex_mismatch]
       pattern: "*.sex_mismatch.tsv"
       ontologies: []
